@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import {
   AppBar,
   Toolbar,
@@ -14,6 +15,11 @@ import {
   ListItemText,
   useTheme,
   useMediaQuery,
+  Avatar,
+  Menu,
+  MenuItem,
+  Divider,
+  Chip,
 } from '@mui/material';
 import {
   Menu as MenuIcon,
@@ -23,10 +29,13 @@ import {
   TrendingUp as MarketIcon,
   CreditCard as CreditIcon,
   Agriculture as FarmIcon,
+  AccountCircle as AccountIcon,
+  Logout as LogoutIcon,
+  Settings as SettingsIcon,
 } from '@mui/icons-material';
 
 const navItems = [
-  { name: 'Dashboard', path: '/', icon: <DashboardIcon /> },
+  { name: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
   { name: 'Irrigation', path: '/irrigation', icon: <IrrigationIcon /> },
   { name: 'Pest Control', path: '/pest-control', icon: <PestIcon /> },
   { name: 'Market', path: '/market', icon: <MarketIcon /> },
@@ -35,10 +44,12 @@ const navItems = [
 
 function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const { user, logout } = useAuth();
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -51,12 +62,62 @@ function Navbar() {
     }
   };
 
+  const handleProfileMenuOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleProfileMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+    handleProfileMenuClose();
+  };
+
+  const handleProfile = () => {
+    // Navigate to profile page
+    navigate('/profile');
+    handleProfileMenuClose();
+  };
+
+  const isMenuOpen = Boolean(anchorEl);
+
   const drawer = (
     <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
       <Typography variant="h6" sx={{ my: 2 }}>
         <FarmIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
         FarmLink-360
       </Typography>
+      
+      {/* User Info in Mobile Drawer */}
+      {user && (
+        <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
+          <Avatar
+            src={user.avatar}
+            sx={{ width: 56, height: 56, mx: 'auto', mb: 1 }}
+          >
+            {user.name.charAt(0)}
+          </Avatar>
+          <Typography variant="subtitle1" sx={{ fontWeight: 'bold' }}>
+            {user.name}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {user.role}
+          </Typography>
+          {user.farmSize && (
+            <Chip 
+              label={user.farmSize} 
+              size="small" 
+              sx={{ mt: 1 }}
+              color="primary"
+              variant="outlined"
+            />
+          )}
+        </Box>
+      )}
+
       <List>
         {navItems.map((item) => (
           <ListItem
@@ -78,6 +139,19 @@ function Navbar() {
             />
           </ListItem>
         ))}
+        
+        {/* Logout in Mobile Drawer */}
+        {user && (
+          <>
+            <Divider sx={{ my: 1 }} />
+            <ListItem onClick={handleLogout}>
+              <ListItemIcon>
+                <LogoutIcon />
+              </ListItemIcon>
+              <ListItemText primary="Logout" />
+            </ListItem>
+          </>
+        )}
       </List>
     </Box>
   );
@@ -126,8 +200,60 @@ function Navbar() {
               </Button>
             ))}
           </Box>
+
+          {/* User Profile Section */}
+          {user && (
+            <Box sx={{ ml: 2, display: 'flex', alignItems: 'center' }}>
+              <Chip
+                label={user.role}
+                size="small"
+                sx={{ mr: 1, color: 'white', backgroundColor: 'rgba(255, 255, 255, 0.2)' }}
+              />
+              <IconButton
+                onClick={handleProfileMenuOpen}
+                sx={{ color: 'white' }}
+              >
+                <Avatar
+                  src={user.avatar}
+                  sx={{ width: 32, height: 32 }}
+                >
+                  {user.name.charAt(0)}
+                </Avatar>
+              </IconButton>
+            </Box>
+          )}
         </Toolbar>
       </AppBar>
+
+      {/* Profile Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        open={isMenuOpen}
+        onClose={handleProfileMenuClose}
+        onClick={handleProfileMenuClose}
+        transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+        anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+      >
+        <MenuItem onClick={handleProfile}>
+          <ListItemIcon>
+            <AccountIcon fontSize="small" />
+          </ListItemIcon>
+          Profile
+        </MenuItem>
+        <MenuItem onClick={handleProfile}>
+          <ListItemIcon>
+            <SettingsIcon fontSize="small" />
+          </ListItemIcon>
+          Settings
+        </MenuItem>
+        <Divider />
+        <MenuItem onClick={handleLogout}>
+          <ListItemIcon>
+            <LogoutIcon fontSize="small" />
+          </ListItemIcon>
+          Logout
+        </MenuItem>
+      </Menu>
 
       <Drawer
         variant="temporary"

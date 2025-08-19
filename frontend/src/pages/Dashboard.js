@@ -25,6 +25,7 @@ import {
   Cloud as WeatherIcon,
   Person as PersonIcon,
 } from '@mui/icons-material';
+import ChatWidget from '../components/ChatWidget';
 
 const quickActions = [
   {
@@ -246,6 +247,11 @@ function Dashboard() {
               Consider irrigation if soil moisture is below 40%
             </Typography>
           </Paper>
+        </Grid>
+
+        {/* Chat Activity Widget */}
+        <Grid item xs={12} md={6}>
+          <ChatWidget maxMessages={4} />
         </Grid>
       </Grid>
     </Container>
